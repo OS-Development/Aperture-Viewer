@@ -1,0 +1,69 @@
+# Put this file in the viewer repository as .github/workflows/build_opensim_windows.yml, then run it from the
+# Actions tab ("Build OpenSim viewer (Windows)" -> Run workflow). The installer is attached to the run as an artifact.
+#
+# A plain OpenSim build for testing: no Firestorm secrets or private libraries (no FMOD, KDU or Havok; sound through
+# OpenAL, textures through OpenJPEG), not code-signed, no crash reporting, no upload anywhere.
+name: Build OpenSim viewer (Windows)
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Viewer channel (part of the installer name)'
+        required: false
+        default: 'OpenSimTest'
+
+env:
+  AUTOBUILD_VARIABLES_FILE: ${{ github.workspace }}/build-variables/variables
+  AUTOBUILD_VSVER: "170"
+  XZ_DEFAULTS: -T0
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # configure_firestorm.sh numbers the build from the git history
+
+      - name: Check that the marketplace change is in this branch
+        shell: bash
+        run: |
+          grep -q 'FS:OSWA' indra/newview/llviewermenu.cpp && grep -q 'GRID_MARKETPLACE' indra/newview/fsgridhandler.h \
+            || { echo "::error::the Marketplace Listings change (aperture-marketplace.patch) is not in this branch"; exit 1; }
+
+      - name: Firestorm's public build variables
+        uses: actions/checkout@v4
+        with:
+          repository: FirestormViewer/fs-build-variables
+          path: build-variables
+
+      - uses: actions/setup-python@v5
+        id: py311
+        with:
+          python-version: '3.11'
+
+      - name: Python and autobuild
+        shell: bash
+        run: |
+          echo "PYTHON=${{ steps.py311.outputs.python-path }}" >> $GITHUB_ENV
+          python -m pip install -r requirements.txt
+          autobuild --version
+
+      - name: Configure (OpenSim, OpenAL, packaged)
+        shell: bash
+        run: autobuild configure -c ReleaseFS -A64 -- --package --chan "${{ github.event.inputs.channel }}" --openal -DOPENSIM:BOOL=ON -DHAVOK_TPV:BOOL=OFF
+
+      - name: Build
+        shell: bash
+        run: autobuild build -c ReleaseFS -A64 --no-configure
+
+      - name: Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: viewer-windows-${{ github.event.inputs.channel }}-${{ github.run_number }}
+          path: |
+            build-*/newview/Release/*Setup.exe
+          if-no-files-found: error
+          retention-days: 14
