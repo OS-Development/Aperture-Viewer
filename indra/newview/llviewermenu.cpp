@@ -522,8 +522,17 @@ void LLSLMMenuUpdater::checkMerchantStatus(bool force)
     // <FS:Ansariel> Don't show merchant outbox or SL Marketplace stuff outside SL
     if (!LLGridManager::getInstance()->isInSecondLife())
     {
-        gMenuHolder->getChild<LLView>("MarketplaceListings")->setVisible(false);
-        return;
+#ifdef OPENSIM
+        // <FS:OSWA> ...unless the region offers the SLM API (the DirectDelivery capability): OpenSim grids with a
+        // marketplace get the Marketplace Listings window as Second Life has it.
+        LLViewerRegion* region = gAgent.getRegion();
+        if (!region || region->getCapability("DirectDelivery").empty())
+#endif
+        {
+            gMenuHolder->getChild<LLView>("MarketplaceListings")->setVisible(false);
+            return;
+        }
+        // </FS:OSWA>
     }
     // </FS:Ansariel>
 

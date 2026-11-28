@@ -78,6 +78,28 @@ namespace {
 
     static std::string getMarketplaceURL(const std::string& urlStringName)
     {
+#ifdef OPENSIM
+        // <FS:OSWA> An OpenSim grid's own marketplace (grid info "marketplace"): its front page, and its seller
+        // pages ("Sell") for the dashboard, imports and how to open a store.
+        if (LLGridManager::getInstance()->isInOpenSim())
+        {
+            std::string base = LLGridManager::getInstance()->getMarketplaceURL();
+            if (!base.empty())
+            {
+                if (base.back() != '/')
+                {
+                    base += '/';
+                }
+                if (urlStringName == "MarketplaceURL_Dashboard" || urlStringName == "MarketplaceURL_Imports" ||
+                    urlStringName == "MarketplaceURL_CreateStore")
+                {
+                    return base + "Sell";
+                }
+                return base;
+            }
+        }
+        // </FS:OSWA>
+#endif
         LLStringUtil::format_map_t domain_arg;
         domain_arg["[MARKETPLACE_DOMAIN_NAME]"] = getMarketplaceDomain();
 

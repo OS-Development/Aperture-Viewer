@@ -61,6 +61,7 @@ const std::string GRID_SENDGRIDINFO         = "SendGridInfoToViewerOnLogin";
 const std::string GRID_DIRECTORY_FEE        = "DirectoryFee";
 const std::string GRID_PLATFORM             = "platform";
 const std::string GRID_MESSAGE              = "message";
+const std::string GRID_MARKETPLACE          = "marketplace"; // <FS:OSWA/> the grid's marketplace (grid info "marketplace")
 
 // defines slurl formats associated with various grids.
 // we need to continue to support existing forms, as slurls
@@ -198,6 +199,10 @@ public:
 
     /// Return the url of the resident profile web site for the selected grid
     std::string getWebProfileURL() { return getWebProfileURL(mGrid); }
+
+    // <FS:OSWA> The grid's marketplace web site, from grid info "marketplace" (empty when the grid has none)
+    std::string getMarketplaceURL() { return mGridList[mGrid][GRID_MARKETPLACE].asString(); }
+    // </FS:OSWA>
 
     void setWebProfileUrl(const std::string& url) { mGridList[mGrid][GRID_WEB_PROFILE_VALUE] = url; }
 

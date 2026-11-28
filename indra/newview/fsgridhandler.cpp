@@ -480,6 +480,15 @@ void LLGridManager::gridInfoResponderCB(GridEntry* grid_entry)
             LL_DEBUGS("GridManager") << "[\""<<check<<"\"]: " << grid_entry->grid[GRID_MESSAGE] << LL_ENDL;
             continue;
         }
+        // <FS:OSWA> the grid's marketplace web site (OpenSim [GridInfoService] marketplace)
+        check = "marketplace";
+        if (node->hasName(check))
+        {
+            grid_entry->grid[GRID_MARKETPLACE] = node->getTextContents();
+            LL_DEBUGS("GridManager") << "[\"" << check << "\"]: " << grid_entry->grid[GRID_MARKETPLACE] << LL_ENDL;
+            continue;
+        }
+        // </FS:OSWA>
         check = "helperuri";
         if (node->hasName(check))
         {
