@@ -51,6 +51,14 @@ jobs:
           python -m pip install -r requirements.txt
           autobuild --version
 
+      # autobuild.xml's Windows ReleaseFS adds --fmodstudio --kdu to every configure and build: those packages are
+      # Firestorm's private ones (file:///c:/cygwin/opt/firestorm/...). Take the two options out, in this runner only.
+      - name: Build without the private FMOD and KDU packages
+        shell: bash
+        run: |
+          sed -i -e '/<string>--fmodstudio<\/string>/d' -e '/<string>--kdu<\/string>/d' autobuild.xml
+          ! grep -q -e '<string>--fmodstudio</string>' -e '<string>--kdu</string>' autobuild.xml
+
       - name: Configure (OpenSim, OpenAL, packaged)
         shell: bash
         run: autobuild configure -c ReleaseFS -A64 -- --package --chan "${{ github.event.inputs.channel }}" --openal -DOPENSIM:BOOL=ON -DHAVOK_TPV:BOOL=OFF
