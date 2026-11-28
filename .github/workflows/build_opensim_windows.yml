@@ -59,6 +59,16 @@ jobs:
           sed -i -e '/<string>--fmodstudio<\/string>/d' -e '/<string>--kdu<\/string>/d' autobuild.xml
           ! grep -q -e '<string>--fmodstudio</string>' -e '<string>--kdu</string>' autobuild.xml
 
+      # Firestorm's build variables compile Windows with /Zc:wchar_t since Feb 2025; Aperture's code (Firestorm of June
+      # 2025) still needs /Zc:wchar_t- (wchar_t = unsigned short, so llutf16string is std::wstring; llapp.cpp, llfile.cpp,
+      # llstring.cpp, llsys.cpp, llerror.cpp otherwise fail). Only that switch is changed, in this runner.
+      - name: Compile with /Zc:wchar_t- as Aperture's code expects
+        shell: bash
+        run: |
+          sed -i 's#/Zc:wchar_t #/Zc:wchar_t- #g; s#/Zc:wchar_t"#/Zc:wchar_t-"#g' build-variables/variables
+          grep -n 'Zc:wchar_t' build-variables/variables
+          ! grep -q '/Zc:wchar_t[ "]' build-variables/variables
+
       - name: Configure (OpenSim, OpenAL, packaged)
         shell: bash
         run: autobuild configure -c ReleaseFS -A64 -- --package --chan "${{ github.event.inputs.channel }}" --openal -DOPENSIM:BOOL=ON -DHAVOK_TPV:BOOL=OFF
